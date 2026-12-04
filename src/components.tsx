@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'motion/react'
-//import { CONFIG } from './config'
 
 export type Mode = 'autumn' | 'snow'
+export const fa = (n: number) => n.toLocaleString('fa-IR')
 
 /* ---------- Typewriter ---------- */
 export function Typewriter({ text, speed = 26, onDone }: { text: string; speed?: number; onDone?: () => void }) {
@@ -95,88 +94,33 @@ function Particles({ mode }: { mode: Mode }) {
   return <canvas ref={ref} className="particles" />
 }
 
-/* ---------- Background ---------- */
+/* ---------- Background: ماه، شفق، تپه، شهاب ---------- */
 export function Background({ mode }: { mode: Mode }) {
   const stars = useMemo(
-    () => Array.from({ length: 48 }, () => ({ x: Math.random() * 100, y: Math.random() * 75, s: Math.random() * 2 + 1, d: Math.random() * 4 })),
+    () => Array.from({ length: 56 }, () => ({ x: Math.random() * 100, y: Math.random() * 70, s: Math.random() * 2 + 1, d: Math.random() * 4 })),
     []
   )
   return (
-    <div className="bg">
-      <div className={`bg-layer autumn ${mode === 'autumn' ? 'on' : ''}`} />
-      <div className={`bg-layer snow ${mode === 'snow' ? 'on' : ''}`} />
+    <div className={`bg ${mode}`}>
+      <div className="bg-layer a" />
+      <div className="bg-layer s" />
+      <div className="aurora" />
+      <div className="moon" />
       {stars.map((s, i) => (
         <i key={i} className="star" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animationDelay: `${s.d}s` }} />
       ))}
+      <i className="shoot s1" />
+      <i className="shoot s2" />
+      <svg className="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
+        <path className="h1" d="M0 70 C60 40 120 80 200 60 C280 40 340 70 400 50 L400 120 L0 120Z" />
+        <path className="h2" d="M0 95 C80 70 150 105 230 85 C310 65 360 95 400 80 L400 120 L0 120Z" />
+      </svg>
       <Particles mode={mode} />
+      <div className="vignette" />
     </div>
   )
 }
 
-/* ---------- Gecko + Speech bubble ---------- */
-/*const pokes = [
-  'قلقلکم میاد! 😂',
-  'بسه دیگه، حواسم پرت میشه 🦎',
-  'می‌دونی مارمولکا دمشون رو جا میذارن؟ من تو رو جا نمی‌ذارم 🥹 (چقدر لوس شد)',
-  'باشه، تسلیم. ازت خوشم میاد؛ همین. 🤍',
-]
-
-export function Gecko({ say }: { say: string }) {
-  const [taps, setTaps] = useState(0)
-  const [over, setOver] = useState<string | null>(null)
-  const timer = useRef<number>()
-
-  const poke = () => {
-    const t = taps + 1
-    setTaps(t)
-    setOver(pokes[(t - 1) % pokes.length])
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setOver(null), 3000)
-  }
-  const text = over ?? say
-
-  return (
-    <div className="dock">
-      <motion.img
-        src={CONFIG.gecko}
-        alt="گکو"
-        className="gecko-img"
-        onClick={poke}
-        animate={{ y: [0, -6, 0], rotate: [0, 1.5, 0, -1.5, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        whileTap={{ scale: 0.92 }}
-      />
-      <div className="bubble">
-        <Typewriter key={text} text={text} speed={18} />
-      </div>
-    </div>
-  )
-}
-*/
-
-/* ---------- Music (اختیاری) ---------- */
-
-/*export function MusicButton() {
-  const ref = useRef<HTMLAudioElement | null>(null)
-  const [ok, setOk] = useState(true)
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const a = new Audio(CONFIG.music)
-    a.loop = true; a.volume = 0.5; a.preload = 'auto'
-    a.onerror = () => setOk(false)
-    ref.current = a
-    return () => a.pause()
-  }, [])
-  const toggle = () => {
-    const a = ref.current
-    if (!a) return
-    if (on) { a.pause(); setOn(false) }
-    else a.play().then(() => setOn(true)).catch(() => setOk(false))
-  }
-  if (!ok) return null
-  return <button className="icon-btn" onClick={toggle} aria-label="music">{on ? '🔊' : '🔇'}</button>
-}
-*/
 /* ---------- Confetti ---------- */
 export function Confetti() {
   const items = useMemo(
