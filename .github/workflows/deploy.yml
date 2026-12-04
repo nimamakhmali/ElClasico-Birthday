@@ -1,4 +1,6 @@
-name: Deploy to GitHub Pages
+concurrency:
+  group: pages
+  cancel-in-progress: falsename: Deploy to GitHub Pages
 
 on:
   push:
@@ -12,7 +14,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
