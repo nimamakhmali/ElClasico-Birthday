@@ -366,12 +366,12 @@ export function Stars({ next, say }: SceneProps) {
           {Array.from({ length: Math.max(0, linked - 1) }).map((_, i) => (
             <motion.path key={i} d={`M${P[i].x} ${P[i].y} L${P[i + 1].x} ${P[i + 1].y}`}
               stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5 }} />
+              initial={{ pathLength: 0 } as any} transition={{ duration: 0.5 }} />
           ))}
           {linked === total && (
             <motion.path d={`M${P[total - 1].x} ${P[total - 1].y} L${P[0].x} ${P[0].y}`}
               stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6 }} />
+              animate={{ pathLength: 1 } as any} transition={{ duration: 0.6 }} />
           )}
         </svg>
         {P.map((p, i) => (
