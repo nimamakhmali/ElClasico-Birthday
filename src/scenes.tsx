@@ -362,16 +362,20 @@ export function Stars({ next, say }: SceneProps) {
           <i key={i} className="decoy star" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, animationDelay: `${d.d}s` }} />
         ))}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          {done && <motion.polygon points={poly} fill="rgba(247,193,90,.2)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }} />}
           {Array.from({ length: Math.max(0, linked - 1) }).map((_, i) => (
-            <motion.path key={i} d={`M${P[i].x} ${P[i].y} L${P[i + 1].x} ${P[i + 1].y}`}
+            <motion.path
+              key={i}
+              d={`M${P[i].x} ${P[i].y} L${P[i + 1].x} ${P[i + 1].y}`}
               stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              initial={{ pathLength: 0 } as any} transition={{ duration: 0.5 }} />
+              {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.5 } } as any)}
+            />
           ))}
           {linked === total && (
-            <motion.path d={`M${P[total - 1].x} ${P[total - 1].y} L${P[0].x} ${P[0].y}`}
+            <motion.path
+              d={`M${P[total - 1].x} ${P[total - 1].y} L${P[0].x} ${P[0].y}`}
               stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              animate={{ pathLength: 1 } as any} transition={{ duration: 0.6 }} />
+              {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.6 } } as any)}
+            />
           )}
         </svg>
         {P.map((p, i) => (
