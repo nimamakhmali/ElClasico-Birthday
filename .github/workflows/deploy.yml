@@ -1,6 +1,4 @@
-concurrency:
-  group: pages
-  cancel-in-progress: falsename: Deploy to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
