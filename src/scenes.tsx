@@ -103,17 +103,21 @@ export function Leaves({ next, say, setMode }: SceneProps) {
   const [open, setOpen] = useState<number | null>(null)
   const [snowing, setSnowing] = useState(false)
   const [ready, setReady] = useState(false)
+  const taken = useRef(new Set<number>())
   const later = useLater()
-  const total = CONFIG.leaves.length
+  // اگر تعداد برگ‌های config با جایگاه‌های درخت (۶ تا) فرق کند، کمترینشان ملاک است
+  const total = Math.min(CONFIG.leaves.length, LEAF_SPOTS.length)
 
   useEffect(() => { say('پاییز همه‌ی رازهاش رو روی شاخه‌ها جا گذاشته. بچینشون 🍂') }, [])
 
   const take = () => {
-    if (open === null) return
+    if (open === null || taken.current.has(open)) return
+    const i = open
+    taken.current.add(i)
     sfx.pop()
-    const g = [...got, open]
-    setGot(g); setOpen(null)
-    if (g.length === total) {
+    setGot(g => [...g, i])
+    setOpen(null)
+    if (taken.current.size === total) {
       later(() => { setMode('snow'); setSnowing(true); sfx.bell(); say('صبر کن... این چیه؟ ❄️') }, 1500)
       later(() => say('من یه مارمولکم و از برف متنفرم. ولی امشب مهمونشم 🥶'), 4200)
       later(() => setReady(true), 5200)
@@ -126,7 +130,7 @@ export function Leaves({ next, say, setMode }: SceneProps) {
       <div className="tree">
         <TreeArt snow={snowing} pile={got} />
         <AnimatePresence>
-          {LEAF_SPOTS.map((s, i) =>
+          {LEAF_SPOTS.slice(0, total).map((s, i) =>
             got.includes(i) ? null : (
               <motion.button
                 key={i}
@@ -141,7 +145,10 @@ export function Leaves({ next, say, setMode }: SceneProps) {
                   opacity: { delay: 0.3 + i * 0.12 },
                 }}
                 whileTap={{ scale: 0.85 }}
-                onClick={() => { sfx.pop(); setOpen(i) }}
+                onClick={() => {
+                  if (taken.current.has(i)) return   // برگِ در حال افتادن دیگر قابل انتخاب نیست
+                  sfx.pop(); setOpen(i)
+                }}
                 aria-label="برگ"
               >
                 <LeafSvg c={LEAF_COLS[i]} />
@@ -152,7 +159,6 @@ export function Leaves({ next, say, setMode }: SceneProps) {
       </div>
       {!snowing && <div className="count">🍂 {fa(got.length)} / {fa(total)}</div>}
       {ready && <NextBtn onClick={next}>یه چیز کوچیک پیدا کردم 🔮</NextBtn>}
-
       {createPortal(
         <AnimatePresence>
           {open !== null && (
@@ -494,10 +500,13 @@ export function Cake({ next, say }: SceneProps) {
   const stopMic = useRef<() => void>(() => {})
   const later = useLater()
   const canMic = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+  const listening = useRef(false)
+  const alive = useRef(true)
 
   useEffect(() => {
+    alive.current = true
     say('یه آرزو توی ذهنت بساز. شمع‌ها منتظرن.')
-    return () => stopMic.current()
+    return () => { alive.current = false; stopMic.current() }
   }, [])
 
   const blow = () => {
@@ -510,10 +519,16 @@ export function Cake({ next, say }: SceneProps) {
   }
 
   const listen = async () => {
+    if (listening.current || blown.current) return
+    listening.current = true
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      })
+      if (!alive.current || blown.current) { stream.getTracks().forEach(t => t.stop()); return }
       const AC = window.AudioContext || (window as any).webkitAudioContext
       const actx: AudioContext = new AC()
+      await actx.resume().catch(() => {})          // لازم برای iOS
       const src = actx.createMediaStreamSource(stream)
       const an = actx.createAnalyser()
       an.fftSize = 512
@@ -526,6 +541,7 @@ export function Cake({ next, say }: SceneProps) {
         cancelAnimationFrame(raf)
         stream.getTracks().forEach(t => t.stop())
         actx.close().catch(() => {})
+        listening.current = false
         setMic(false)
       }
       const tick = () => {
@@ -533,12 +549,13 @@ export function Cake({ next, say }: SceneProps) {
         let s = 0
         for (const v of buf) { const d = (v - 128) / 128; s += d * d }
         const rms = Math.sqrt(s / buf.length)
-        hits = rms > 0.25 ? hits + 1 : Math.max(0, hits - 1)
+        hits = rms > 0.18 ? hits + 1 : Math.max(0, hits - 1)   // اگر حساس/بی‌حس بود، روی گوشی خودت تنظیمش کن
         if (hits > 6) { blow(); return }
         raf = requestAnimationFrame(tick)
       }
       tick()
     } catch {
+      listening.current = false
       say('میکروفون قهر کرده 😅 با دکمه فوت کن.')
     }
   }
@@ -559,7 +576,7 @@ export function Cake({ next, say }: SceneProps) {
 
       <div className="cake3d" onClick={blow}>
         <div className="num-candles">
-          {['۲', '۲'].map((d, i) => (
+          {fa(CONFIG.age).split('').map((d, i) => (
             <span key={i} className="numcandle">
               {d}
               {!out && <i className="flame" />}

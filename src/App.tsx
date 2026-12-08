@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { Background, type Mode } from './components'
+import { Background, fa, type Mode } from './components'
 import { Dock, SoundButton } from './gecko'
 import { Prologue } from './prologue'
 import { Cake, Finale, Globe, Leaves, Penalty, Stars, type SceneProps } from './scenes'
@@ -9,8 +9,8 @@ import { audio } from './audio'
 const scenes = [Leaves, Globe, Stars, Penalty, Cake, Finale]
 const battery = [22, 40, 58, 76, 92, 100]
 
-// برای تست سریع: آدرس را با ?s=5 باز کن تا مستقیم بپری به صحنه‌ی ششم
-const q = new URLSearchParams(window.location.search).get('s')
+// پرش به صحنه فقط در حالت توسعه کار می‌کند؛ در نسخه‌ی نهایی غیرفعال است
+const q = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('s') : null
 const qs = q === null ? null : Math.min(Math.max(parseInt(q, 10) || 0, 0), scenes.length - 1)
 
 export default function App() {
@@ -40,11 +40,11 @@ export default function App() {
     <>
       <Background mode={mode} />
       <div className="app">
-        <header className="top">
+        <header className="topbar">
           <div className="battery">
             <span>🔋 باتری اجتماعی</span>
             <div className="bar"><i style={{ width: `${b}%` }} /></div>
-            <b dir="ltr">{b}%</b>
+            <b>{fa(b)}٪</b>
           </div>
           <SoundButton on={sound} toggle={() => setSound(v => !v)} />
         </header>

@@ -7,7 +7,7 @@ export const CONFIG = {
   age: 22,
   gecko: asset('assets/gecko-original.webp'),
   music: asset('assets/music.mp3'),     // اختیاری
-  video: asset('assets/birthday.mp4'),  // ← ویدیوی تو
+  video: asset('assets/birthday.mp4'),  // ← 
 
   // ۶ برگ روی درخت. حتماً چندتاش را با خاطره‌ی واقعی خودتان عوض کن
   leaves: [

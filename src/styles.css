@@ -1,7 +1,7 @@
 :root{--ink:#070a24;--gold:#f7c15a;--amber:#f08a3c;--line:rgba(255,255,255,.16);--soft:#c6cdf5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,#root{height:100%}
-body{margin:0;background:var(--ink);color:#f4f6ff;font-family:'Vazirmatn',system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--ink);color:#f4f6ff;font-family:'Vazirmatn',system-ui,sans-serif;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
 button{font:inherit;cursor:pointer}
 
 /* ================= Background ================= */
@@ -16,7 +16,7 @@ button{font:inherit;cursor:pointer}
   radial-gradient(ellipse at 85% 0%,#3a47b5 0,transparent 55%),
   linear-gradient(#070a2c,#10165e 60%,#1a2a80)}
 .bg.snow .bg-layer.s{opacity:1}
-.aurora{position:absolute;left:-20%;right:-20%;top:-5%;height:55%;opacity:0;transition:opacity 4s;filter:blur(38px);
+.aurora{position:absolute;left:-20%;right:-20%;top:-5%;height:55%;opacity:0;transition:opacity 4s;filter:blur(38px);will-change:transform;
   background:linear-gradient(100deg,transparent 10%,rgba(90,220,200,.35) 30%,rgba(120,140,255,.4) 50%,rgba(190,110,255,.3) 70%,transparent 90%);
   animation:aur 14s ease-in-out infinite alternate}
 .bg.snow .aurora{opacity:.7}
@@ -46,8 +46,8 @@ button{font:inherit;cursor:pointer}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,3,20,.55))}
 
 /* ================= Layout ================= */
-.app{position:relative;z-index:1;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px}
+.app{position:relative;z-index:1;height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px}
 .battery{flex:1;display:flex;align-items:center;gap:8px;font-size:11px;color:#cfd6ff}
 .bar{flex:1;max-width:150px;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--gold));transition:width 1s ease}
@@ -64,7 +64,6 @@ button{font:inherit;cursor:pointer}
 h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0 4px 20px rgba(0,0,0,.4)}
 .sub{color:var(--soft);font-size:13.5px;line-height:2;margin:2px 0}
 .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
-
 .btn{margin-top:16px;border:0;border-radius:99px;padding:13px 28px;font-weight:700;font-size:14px;
   color:#1b1500;background:linear-gradient(120deg,#ffe19a,#f0a248);
   box-shadow:0 10px 30px rgba(240,162,72,.35);transition:transform .2s,opacity .3s}
@@ -84,7 +83,7 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .p-inner{margin:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
 .g{position:relative;isolation:isolate;touch-action:manipulation}
 .g-img{display:block;width:100%;height:auto;cursor:pointer;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
-.g-hero{width:clamp(150px,min(58vw,32dvh),290px)}
+.g-hero{width:clamp(150px,min(58vw,32vh),290px);width:clamp(150px,min(58vw,32dvh),290px)}
 .g-hero::before{content:'';position:absolute;inset:-22%;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(143,155,255,.5),rgba(143,155,255,0) 65%)}
 .g-hero::after{content:'';position:absolute;left:14%;right:14%;bottom:-6px;height:14px;border-radius:50%;z-index:-1;background:rgba(0,0,0,.5);filter:blur(8px)}
 .g-dock{width:92px;flex:none}
@@ -116,14 +115,14 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .finale small{color:var(--soft);font-size:13px}
 
 /* ================= ۱ · درخت ================= */
-.tree{position:relative;width:min(100%,340px,44dvh);aspect-ratio:1/1;margin:4px auto 0}
+.tree{position:relative;width:min(100%,340px,44vh);width:min(100%,340px,44dvh);aspect-ratio:1/1;margin:4px auto 0}
 .tree::before{content:'';position:absolute;inset:-6% -10% 25% -10%;background:radial-gradient(ellipse at 50% 40%,rgba(247,193,90,.2),transparent 65%);pointer-events:none}
 .tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .leaf-btn{position:absolute;width:13%;aspect-ratio:1;padding:0;border:0;background:none;filter:drop-shadow(0 0 10px rgba(247,193,90,.8))}
 .leaf-btn::after{content:'';position:absolute;inset:-14px}
 .leaf-btn svg{width:100%;height:100%;display:block;position:static}
 .count{margin-top:6px;font-size:12px;color:var(--soft)}
-.note-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:22px;background:rgba(4,6,28,.7);backdrop-filter:blur(6px)}
+.note-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:22px;background:rgba(4,6,28,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .note{width:100%;max-width:340px;text-align:center;padding:26px 22px 22px;border-radius:22px;color:#3a2a10;
   background:linear-gradient(#fff8e6,#f6e7c3);box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .note-leaf{width:58px;margin:-58px auto 0}
@@ -133,14 +132,15 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 
 /* ================= ۲ · گوی برفی ================= */
 .globe-wrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 0}
-.globe{position:relative;width:min(270px,40dvh);aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;
+.globe{position:relative;width:min(270px,40vh);width:min(270px,40dvh);aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
   transform-origin:50% 100%;border:2px solid rgba(255,255,255,.4);
   box-shadow:inset 0 0 40px rgba(150,170,255,.45),0 0 50px rgba(120,140,255,.3)}
 .globe-art,.globe-snow{position:absolute;inset:0;width:100%;height:100%}
 .globe-shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.55),transparent 28%),radial-gradient(circle at 70% 90%,rgba(255,255,255,.12),transparent 40%)}
 .glow{opacity:0;transition:opacity 2.2s}.glow.on{opacity:1}
-.globe-base{position:relative;z-index:2;margin-top:-20px;width:min(250px,38dvh);padding:20px 12px 10px;text-align:center;
+.globe-base{position:relative;z-index:2;margin-top:-20px;width:min(250px,38vh);width:min(250px,38dvh);padding:20px 12px 10px;text-align:center;
   border-radius:8px 8px 20px 20px;background:linear-gradient(#3a47b5,#1c2477);border:1px solid rgba(247,193,90,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .globe-base span{display:block;font-size:12px;color:rgba(247,193,90,.5);transition:all 1.5s}
 .globe-base span.on{color:var(--gold);text-shadow:0 0 12px rgba(247,193,90,.6)}
@@ -149,7 +149,7 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .flakes i.on{opacity:1;text-shadow:0 0 10px #fff}
 
 /* ================= ۳ · ستاره‌ها ================= */
-.sky{position:relative;width:min(100%,340px,44dvh);aspect-ratio:1/1;margin:6px auto 0;border-radius:24px;
+.sky{position:relative;width:min(100%,340px,44vh);width:min(100%,340px,44dvh);aspect-ratio:1/1;margin:6px auto 0;border-radius:24px;
   background:radial-gradient(circle at 50% 45%,rgba(120,140,255,.2),transparent 65%);border:1px solid rgba(255,255,255,.08)}
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
 .decoy{position:absolute}
@@ -166,7 +166,7 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .astro p{margin:0;font-size:12px;color:var(--soft);line-height:1.9}
 
 /* ================= ۴ · پنالتی ================= */
-.arena{position:relative;height:min(300px,40dvh);border-radius:26px;overflow:hidden;border:1px solid var(--line);margin:8px 0;
+.arena{position:relative;height:min(300px,40vh);height:min(300px,40dvh);border-radius:26px;overflow:hidden;border:1px solid var(--line);margin:8px 0;
   background:linear-gradient(#04061c 0,#0a1042 36%,#0c5b44 36.2%,#0a6a49)}
 .stands{position:absolute;left:0;right:0;top:0;height:36%;
   background-image:radial-gradient(circle,rgba(110,125,230,.55) 1.1px,transparent 1.6px);background-size:10px 8px;
@@ -236,7 +236,6 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .paper{text-align:right;padding:20px 18px;margin-bottom:6px;border-radius:18px;background:#fdf6e3;color:#2f2616;font-size:14px;line-height:2.1;
   box-shadow:0 14px 40px rgba(0,0,0,.4);white-space:pre-line}
 .paper p{margin:0 0 8px}
-
 .gift{position:relative;display:block;width:150px;height:150px;margin:56px auto 0;background:none;border:0;padding:0}
 .gift:not(.open){animation:wob 2.6s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}60%{transform:rotate(4deg)}}
@@ -261,23 +260,22 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .gift.open .g-play{transform:translateY(-70px) scale(1);animation:bob 2.2s 1.3s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(-70px) scale(1)}50%{transform:translateY(-78px) scale(1.07)}}
 .gift-hint{margin:6px 0 0;font-size:13px;color:var(--soft)}
-
 .cinema{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;
   background:radial-gradient(ellipse at 50% 30%,#1a2270,#04051a 75%)}
 .cinema .x{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:40px;height:40px;border-radius:50%;
   border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:16px;z-index:2}
 .screen{position:relative;width:100%;max-width:900px;display:grid;place-items:center}
-.screen video{width:100%;max-height:78dvh;border-radius:18px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(247,193,90,.18)}
+.screen video{width:100%;max-height:78vh;max-height:78dvh;border-radius:18px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(247,193,90,.18)}
 .big-play{position:absolute;width:76px;height:76px;border-radius:50%;border:0;display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,#fff3c4,#f7c15a 70%);box-shadow:0 0 40px 10px rgba(247,193,90,.6)}
 .after{display:flex;gap:10px;align-items:center}
 .after .btn{margin-top:0}
 .vid-err{text-align:center;color:var(--soft);line-height:2}
-
 .confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
+/* ================= Responsive / Motion ================= */
 @media (min-width:700px){h1{font-size:30px}}
 @media (max-height:700px){h1{font-size:22px}.head{margin-bottom:4px}}
 @media (prefers-reduced-motion:reduce){.star,.flame,.aurora,.shoot,.rays{animation:none}}

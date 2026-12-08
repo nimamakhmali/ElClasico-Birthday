@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "motion": "^11.15.0",
