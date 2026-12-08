@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { CONFIG } from './config'
@@ -49,6 +49,28 @@ const NextBtn = ({ onClick, children }: { onClick: () => void; children: ReactNo
   </motion.button>
 )
 
+
+function Bear({ size = 40 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden style={{ display: 'block', margin: '0 auto' }}>
+      <g stroke="rgba(30,30,80,.25)" strokeWidth="1">
+        <circle cx="15" cy="15" r="9" fill="#fff" /><circle cx="15" cy="15" r="4.6" fill="#ffd6e6" />
+        <circle cx="49" cy="15" r="9" fill="#fff" /><circle cx="49" cy="15" r="4.6" fill="#ffd6e6" />
+        <ellipse cx="32" cy="45" rx="16" ry="15" fill="#fbfaff" />
+        <circle cx="32" cy="29" r="19" fill="#fff" />
+      </g>
+      <circle cx="12" cy="46" r="6" fill="#ff7a59" /><circle cx="52" cy="46" r="6" fill="#ff7a59" />
+      <circle cx="24.5" cy="27" r="4" fill="#3f9bff" /><circle cx="39.5" cy="27" r="4" fill="#3f9bff" />
+      <circle cx="24.5" cy="27" r="1.8" fill="#10205a" /><circle cx="39.5" cy="27" r="1.8" fill="#10205a" />
+      <circle cx="25.5" cy="25.8" r="1.1" fill="#fff" /><circle cx="40.5" cy="25.8" r="1.1" fill="#fff" />
+      <ellipse cx="32" cy="35" rx="7.5" ry="5.5" fill="#ece8ff" />
+      <ellipse cx="32" cy="33" rx="2.6" ry="1.9" fill="#3a2a5a" />
+      <path d="M28.5 37.5q3.5 3 7 0" stroke="#3a2a5a" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+
 /* =====================================================
    ۱) درخت خزان
 ===================================================== */
@@ -76,6 +98,12 @@ function LeafSvg({ c }: { c: string }) {
   )
 }
 
+const CAPS = [
+  { x: 12, y: 34, r: 3 }, { x: 33, y: 21, r: 3.4 }, { x: 50, y: 10, r: 3.4 },
+  { x: 68, y: 18, r: 3.4 }, { x: 84, y: 41, r: 3.2 }, { x: 22, y: 51, r: 3.4 },
+  { x: 50, y: 51, r: 3 }, { x: 37, y: 62, r: 2.6 }, { x: 65, y: 57, r: 2.6 }, { x: 50, y: 71, r: 3.2 },
+]
+
 function TreeArt({ snow, pile }: { snow: boolean; pile: number[] }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden>
@@ -86,15 +114,50 @@ function TreeArt({ snow, pile }: { snow: boolean; pile: number[] }) {
       <g fill="none" strokeLinecap="round" stroke="#5547b8" opacity=".55" transform="translate(-.5 0)">
         {BRANCHES.map((b, i) => <path key={i} d={b.d} strokeWidth={b.w * 0.25} />)}
       </g>
-      <g fill="none" strokeLinecap="round" stroke="#fff" transform="translate(0 -.8)"
-         style={{ opacity: snow ? 0.95 : 0, transition: 'opacity 3s' }}>
-        {BRANCHES.map((b, i) => <path key={i} d={b.d} strokeWidth={b.w * 0.55} strokeDasharray="1.4 2.2" />)}
-      </g>
       {pile.map((li, i) => (
         <ellipse key={i} cx={28 + i * 9} cy={97.5 - (i % 2) * 1.2} rx="3.4" ry="1.5" fill={LEAF_COLS[li]}
-                 transform={`rotate(${(i % 3 - 1) * 18} ${28 + i * 9} 97)`} />
+          transform={`rotate(${(i % 3 - 1) * 18} ${28 + i * 9} 97)`}
+          style={{ opacity: snow ? 0 : 1, transition: 'opacity 1.2s' }} />
       ))}
+      {snow && (
+        <>
+          <motion.ellipse cx="50" cy="98.4" rx="40" ry="3.4" fill="#eef2ff"
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+            initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }}
+            transition={{ delay: 3.5, duration: 4, ease: 'easeOut' }} />
+          {CAPS.map((c, i) => (
+            <motion.ellipse key={i} cx={c.x} cy={c.y - 0.6} rx={c.r} ry={c.r * 0.42} fill="#fff"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 0.95 }}
+              transition={{ delay: 3.2 + i * 0.45, scale: { type: 'spring', stiffness: 140, damping: 14 }, opacity: { duration: 0.4 } }} />
+          ))}
+        </>
+      )}
     </svg>
+  )
+}
+
+/* برگ‌ها بلند می‌شوند، ❄️ می‌شوند و برمی‌گردند + بارش آرام */
+function Flurry({ n }: { n: number }) {
+  const risers = Array.from({ length: n }, (_, i) => ({ x: 28 + i * 9, dx: (i % 2 ? 1 : -1) * (14 + i * 3), d: i * 0.25 }))
+  const fallers = useMemo(() => Array.from({ length: 16 }, () => ({
+    x: 4 + Math.random() * 92, s: 11 + Math.random() * 10, t: 6 + Math.random() * 5, d: 3 + Math.random() * 6, sw: (Math.random() - 0.5) * 40,
+  })), [])
+  return (
+    <div className="flurry" aria-hidden>
+      {risers.map((r, i) => (
+        <motion.span key={'r' + i} className="flake-e" style={{ left: `${r.x}%`, fontSize: 18 }}
+          initial={{ top: '95%', opacity: 0, scale: 0.4 }}
+          animate={{ top: ['95%', '6%', '100%'], x: [0, r.dx, -r.dx * 0.6], opacity: [0, 1, 0], rotate: [0, 160, 320], scale: [0.4, 1.15, 0.8] }}
+          transition={{ duration: 6, delay: r.d, times: [0, 0.4, 1], ease: 'easeInOut' }}>❄️</motion.span>
+      ))}
+      {fallers.map((f, i) => (
+        <motion.span key={'f' + i} className="flake-e" style={{ left: `${f.x}%`, fontSize: f.s }}
+          initial={{ top: '-6%', opacity: 0 }}
+          animate={{ top: ['-6%', '104%'], x: [0, f.sw, -f.sw], opacity: [0, 0.9, 0.9, 0] }}
+          transition={{ duration: f.t, delay: f.d, repeat: Infinity, ease: 'linear', times: [0, 0.1, 0.85, 1] }}>❄️</motion.span>
+      ))}
+    </div>
   )
 }
 
@@ -111,16 +174,22 @@ export function Leaves({ next, say, setMode }: SceneProps) {
   useEffect(() => { say('پاییز همه‌ی رازهاش رو روی شاخه‌ها جا گذاشته. بچینشون 🍂') }, [])
 
   const take = () => {
-    if (open === null || taken.current.has(open)) return
+    if (open === null) return
     const i = open
+    setOpen(null)                       // کارت بسته شود
+    if (taken.current.has(i)) return
     taken.current.add(i)
     sfx.pop()
-    setGot(g => [...g, i])
-    setOpen(null)
-    if (taken.current.size === total) {
-      later(() => { setMode('snow'); setSnowing(true); sfx.bell(); say('صبر کن... این چیه؟ ❄️') }, 1500)
-      later(() => say('من یه مارمولکم و از برف متنفرم. ولی امشب مهمونشم 🥶'), 4200)
-      later(() => setReady(true), 5200)
+    navigator.vibrate?.(25)
+    setGot(g => [...g, i])              // برگ از شاخه می‌افتد و می‌رود روی خاک
+    const n = taken.current.size
+    if (n === 3) say('نصفش رو داری. بقیه هم منتظرن 🍂')
+    if (n === total) {
+      later(() => { setSnowing(true); sfx.bell(); say('صبر کن... برگ‌ها دارن سبک میشن 🍂') }, 1200)
+      later(() => setMode('snow'), 2800)
+      later(() => say('تبدیل شدن به برف ❄️'), 4400)
+      later(() => say('آذر یعنی همین: آخرین برگِ پاییز، اولین برفِ زمستون. تو دقیقاً روی همین مرز به دنیا اومدی 🍂❄️'), 7200)
+      later(() => setReady(true), 9000)
     }
   }
 
@@ -129,6 +198,7 @@ export function Leaves({ next, say, setMode }: SceneProps) {
       <Head n={1} title={snowing ? 'اولین برف' : 'درخت خزان'} sub={snowing ? undefined : 'برگی که برق می‌زنه رو بچین'} />
       <div className="tree">
         <TreeArt snow={snowing} pile={got} />
+        {snowing && <Flurry n={total} />}
         <AnimatePresence>
           {LEAF_SPOTS.slice(0, total).map((s, i) =>
             got.includes(i) ? null : (
@@ -162,8 +232,8 @@ export function Leaves({ next, say, setMode }: SceneProps) {
       {createPortal(
         <AnimatePresence>
           {open !== null && (
-            <motion.div className="note-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <motion.div className="note" initial={{ scale: 0.8, rotate: -4, y: 30 }} animate={{ scale: 1, rotate: 0, y: 0 }} exit={{ scale: 0.8, opacity: 0 }}>
+            <motion.div className="note-wrap" onClick={() => setOpen(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.div className="note" onClick={e => e.stopPropagation()} initial={{ scale: 0.8, rotate: -4, y: 30 }} animate={{ scale: 1, rotate: 0, y: 0 }} exit={{ scale: 0.8, opacity: 0 }}>
                 <div className="note-leaf"><LeafSvg c={LEAF_COLS[open]} /></div>
                 <span className="note-tag">{CONFIG.leaves[open].tag}</span>
                 <p>{CONFIG.leaves[open].text}</p>
@@ -255,17 +325,21 @@ export function Globe({ next, say }: SceneProps) {
       const base = 0.25 + Math.random() * 0.45
       return { x: Math.random() * S, y: Math.random() * S, vx: 0, vy: base, base, r: 1 + Math.random() * 2.2, ph: Math.random() * 6 }
     })
-    kick.current = () => fl.forEach(f => { f.vx += (Math.random() - 0.5) * 14; f.vy -= 4 + Math.random() * 9 })
+    kick.current = () => fl.forEach(f => {
+      f.vx = Math.max(-4, Math.min(4, f.vx + (Math.random() - 0.5) * 6))
+      f.vy = -(1.2 + Math.random() * 2.6)          // سرعت را «می‌گذاریم»، جمع نمی‌کنیم
+    })
     let raf = 0
     const loop = () => {
       ctx.clearRect(0, 0, S, S)
       ctx.fillStyle = '#fff'
       for (const f of fl) {
         f.ph += 0.03
-        f.vx *= 0.95
-        f.vy += (f.base - f.vy) * 0.035
+        f.vx *= 0.96
+        f.vy += (f.base - f.vy) * 0.045
         f.x += f.vx + Math.sin(f.ph) * 0.25
         f.y += f.vy
+        if (f.y < 0) { f.y = 0; f.vy = Math.abs(f.vy) * 0.25 }   // سقفِ شیشه
         if (f.y > S + 4) { f.y = -4; f.x = Math.random() * S }
         if (f.x < -4) f.x = S + 4
         if (f.x > S + 4) f.x = -4
@@ -323,171 +397,309 @@ export function Globe({ next, say }: SceneProps) {
   )
 }
 
+
 /* =====================================================
-   ۳) صورت فلکی
+   ۳) آتشِ آذر + قوریه‌ی ستاره‌ها
 ===================================================== */
-const STAR_PTS = [
-  { x: 20, y: 72 }, { x: 20, y: 36 }, { x: 35, y: 54 }, { x: 50, y: 26 },
-  { x: 65, y: 54 }, { x: 80, y: 36 }, { x: 80, y: 72 }, { x: 50, y: 72 },
+const TEAPOT = [
+  { x: 22, y: 34 }, { x: 36, y: 46 }, { x: 32, y: 68 }, { x: 50, y: 78 },
+  { x: 72, y: 70 }, { x: 80, y: 52 }, { x: 60, y: 40 }, { x: 46, y: 22 },
+]
+const TEAPOT_EDGES: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1], [6, 7], [1, 7]]
+const FEEDS = 4
+const SKY_K = 0.6   // ستاره‌ها فقط در ۶۰٪ بالای کادر می‌نشینند
+const FIRE_LINES = [
+  'جان گرفت 🔥 ببین جرقه‌ها کجا میرن...',
+  'دوتای دیگه هم رفتن بالا. دارن یه چیزی می‌کشن 👀',
+  'آتیش داره از برف قوی‌تر میشه. آذر یعنی همین.',
+  'آخری...',
 ]
 
-export function Stars({ next, say }: SceneProps) {
-  const [linked, setLinked] = useState(0)
-  const [bad, setBad] = useState(-1)
-  const [done, setDone] = useState(false)
-  const later = useLater()
-  const total = STAR_PTS.length
-  const decoys = useMemo(
-    () => Array.from({ length: 34 }, () => ({ x: Math.random() * 100, y: Math.random() * 100, s: 1 + Math.random() * 2, d: Math.random() * 3 })),
-    []
+function Sparks() {
+  const s = useMemo(() => Array.from({ length: 10 }, () => ({
+    dx: (Math.random() - 0.5) * 90, dy: -(70 + Math.random() * 90), d: Math.random() * 0.2, sz: 2 + Math.random() * 3,
+  })), [])
+  return (
+    <>
+      {s.map((p, i) => (
+        <motion.i key={i} className="spark" style={{ width: p.sz, height: p.sz }}
+          initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: p.dx, y: p.dy, opacity: 0 }}
+          transition={{ duration: 1.2, delay: p.d, ease: 'easeOut' }} />
+      ))}
+    </>
   )
+}
 
-  useEffect(() => { say('یه الگو بین این ستاره‌ها قایم شده. اونی که حلقه داره رو بزن 👀') }, [])
+export function Fire({ next, say }: SceneProps) {
+  const [level, setLevel] = useState(0)
+  const [flying, setFlying] = useState<number[]>([])
+  const [bursts, setBursts] = useState<number[]>([])
+  const [done, setDone] = useState(false)
+  const [ready, setReady] = useState(false)
+  const fed = useRef(0)
+  const later = useLater()
+  const lit = level * 2
+  const bits = useMemo(() => Array.from({ length: 12 }, () => ({
+    x: Math.random() * 100, s: 9 + Math.random() * 8, t: 6 + Math.random() * 5, d: -Math.random() * 8,
+  })), [])
 
-  const tap = (i: number) => {
-    if (done || i < linked) return
-    if (i === linked) {
-      sfx.note(i)
-      const n = linked + 1
-      setLinked(n)
-      if (n === 4) say('داره شکل می‌گیره...')
-      if (n === total) later(() => { setDone(true); sfx.bell(); say('این که... نه. من چیزی نگفتم 🤐') }, 1100)
-    } else {
-      sfx.nope(); setBad(i); later(() => setBad(-1), 400)
-    }
+  useEffect(() => { say('آتیش داره خاموش میشه 🥶 من از سرما متنفرم... ولی امشب اینجا ایستادم. برگ‌هات رو بنداز توش.') }, [])
+
+  const feed = () => {
+    if (fed.current >= FEEDS) return
+    const k = fed.current
+    fed.current = k + 1
+    const id = k + 1
+    setFlying(f => [...f, id])
+    sfx.pop()
+    later(() => {
+      setFlying(f => f.filter(v => v !== id))
+      setBursts(b => [...b, id])
+      later(() => setBursts(b => b.filter(v => v !== id)), 1600)
+      setLevel(k + 1)
+      sfx.note(k)
+      navigator.vibrate?.(25)
+      say(FIRE_LINES[k])
+      if (k === FEEDS - 1) {
+        later(() => { sfx.bell(); setDone(true); say('آسمون فکر می‌کنه تو تیراندازی (برج قوس). ولی این یه قوریه. چایی؟ ☕') }, 2600)
+        later(() => say('آذر یعنی آتیش. و من که از سرما متنفرم، کنار این یکی نمی‌لرزم 🔥'), 6200)
+        later(() => setReady(true), 7000)
+      }
+    }, 750)
   }
-
-  const P = STAR_PTS
-  const poly = P.map(p => `${p.x},${p.y}`).join(' ')
 
   return (
     <Stage>
-      <Head n={3} title="آسمونِ امشب" sub={done ? undefined : 'ستاره‌ها رو به ترتیب وصل کن'} />
-      <div className="sky">
-        {decoys.map((d, i) => (
-          <i key={i} className="decoy star" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, animationDelay: `${d.d}s` }} />
+      <Head n={3} title={done ? 'قوریه‌ی آذر' : 'آتیشِ آذر'} sub={done ? undefined : level === 0 ? 'برگ‌ها رو بنداز توی آتیش' : 'ادامه بده'} />
+
+      <div className="camp">
+        {bits.map((b, i) => (
+          <span key={i} className="fsnow" style={{ left: `${b.x}%`, fontSize: b.s, animationDuration: `${b.t}s`, animationDelay: `${b.d}s` }}>❄</span>
         ))}
+
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          {Array.from({ length: Math.max(0, linked - 1) }).map((_, i) => (
-            <motion.path
-              key={i}
-              d={`M${P[i].x} ${P[i].y} L${P[i + 1].x} ${P[i + 1].y}`}
-              stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.5 } } as any)}
-            />
+          {TEAPOT_EDGES.filter(([a, b]) => Math.max(a, b) < lit).map(([a, b]) => (
+            <motion.path key={`${a}-${b}`}
+              d={`M${TEAPOT[a].x} ${TEAPOT[a].y * SKY_K} L${TEAPOT[b].x} ${TEAPOT[b].y * SKY_K}`}
+              stroke="#ffe19a" strokeWidth="1.3" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke"
+              {...({ initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 0.9 }, transition: { delay: 1.5, duration: 0.6 } } as any)} />
           ))}
-          {linked === total && (
-            <motion.path
-              d={`M${P[total - 1].x} ${P[total - 1].y} L${P[0].x} ${P[0].y}`}
-              stroke="#ffe19a" strokeWidth=".9" strokeLinecap="round" fill="none"
-              {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.6 } } as any)}
-            />
-          )}
         </svg>
-        {P.map((p, i) => (
-          <button key={i} className={`star-btn ${i < linked ? 'on' : ''} ${i === linked ? 'next' : ''} ${bad === i ? 'bad' : ''}`}
-            style={{ left: `${p.x}%`, top: `${p.y}%` }} onClick={() => tap(i)} aria-label="ستاره" />
+
+        {TEAPOT.slice(0, lit).map((p, i) => (
+          <motion.i key={i} className="fstar"
+            initial={{ left: '50%', top: '78%', scale: 0.3, opacity: 0.9 }}
+            animate={{ left: `${p.x}%`, top: `${p.y * SKY_K}%`, scale: 1, opacity: 1 }}
+            transition={{ duration: 1.6, ease: 'easeOut', delay: i % 2 ? 0.15 : 0 }} />
+        ))}
+
+        <div className="camp-snow" />
+        <div className="fire-wrap" onClick={feed}>
+          <motion.i className="fire-glow" animate={{ opacity: 0.25 + level * 0.18, scale: 0.7 + level * 0.3 }} />
+          <motion.div className="fire" style={{ transformOrigin: '50% 100%' }}
+            animate={{ scale: 0.42 + level * 0.28, opacity: 0.75 + level * 0.06 }}>
+            <i className="fl f1" /><i className="fl f2" /><i className="fl f3" />
+          </motion.div>
+          <div className="logs" />
+        </div>
+
+        {bursts.map(b => <Sparks key={b} />)}
+        <div className="leaf-pile">{'🍂'.repeat(Math.max(0, FEEDS - level))}</div>
+        {flying.map(id => (
+          <motion.span key={id} className="fly-leaf"
+            initial={{ left: '14%', top: '86%', opacity: 1, scale: 1, rotate: 0 }}
+            animate={{ left: ['14%', '34%', '50%'], top: ['86%', '46%', '72%'], opacity: [1, 1, 0], scale: [1, 1.2, 0.4], rotate: [0, 200, 420] }}
+            transition={{ duration: 0.75, ease: 'easeIn', times: [0, 0.5, 1] }}>🍂</motion.span>
         ))}
       </div>
+
+      {level < FEEDS && <button className="btn" onClick={feed}>برگ بنداز تو آتیش 🍂</button>}
 
       {done && (
         <motion.div className="astro" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
           <small>اتحادیه‌ی بین‌المللی ستاره‌شناسی (غیررسمی)</small>
           <b>صورت فلکیِ تازه‌کشف‌شده</b>
-          <h2>«تاجِ بی‌ادعا»</h2>
-          <p>برای اولین بار {fa(CONFIG.age)} سال پیش، یه شب پاییزی مشاهده شد.</p>
+          <h2>«قوریه‌ی {CONFIG.name}»</h2>
+          <p>متولد آذر، برجِ کمان‌دار؛ ولی کمانش گم شده و فقط قوریه‌اش مونده ☕</p>
         </motion.div>
       )}
-      {done && <NextBtn onClick={next}>بریم زمین ⚽</NextBtn>}
+      {ready && <NextBtn onClick={next}>بریم زمین؛ فریبرز منتظره 🧸⚽</NextBtn>}
     </Stage>
   )
 }
 
+
 /* =====================================================
-   ۴) پنالتی در برنابئوی خالی
+   ۴) پنالتی علیه فریبرز
 ===================================================== */
+const GOAL = { l: 18, w: 64, t: 16, h: 30 }       // درصدِ میدان
+type Zone = 'l' | 'c' | 'r'
+const zoneOf = (px: number): Zone => (px < 0.36 ? 'l' : px > 0.64 ? 'r' : 'c')
+const SHOTS = 3
+
+const GOAL_LINES = [
+  'گوووول! 👏 جود بلینگهام همین الان از جاش بلند شد (توی ذهن من).',
+  'دقیق و بی‌رحم. فریبرز هنوز داره فکر می‌کنه کجا پرید.',
+  'گوووول! فریبرز رسماً متوقف شد 🧸💥',
+]
+const SAVE_LINES = [
+  'فریبرز گرفت! 🧸🧤 عروسکه، ولی خیلی خودش رو جدی گرفته.',
+  'دوباره فریبرز؟! این پنبه‌ها چرا اینقدر چسبنده‌ان؟',
+]
+
 export function Penalty({ next, say }: SceneProps) {
-  const [phase, setPhase] = useState<'aim' | 'fly' | 'goal'>('aim')
-  const [shotX, setShotX] = useState(50)
-  const [cheer, setCheer] = useState(false)
+  const [n, setN] = useState(0)
+  const [phase, setPhase] = useState<'aim' | 'fly' | 'goal' | 'save' | 'end'>('aim')
+  const [tgt, setTgt] = useState({ x: 50, y: 30 })
+  const [dive, setDive] = useState<Zone | null>(null)
+  const [res, setRes] = useState<('g' | 's')[]>([])
+  const [overturned, setOverturned] = useState(false)
+  const [pose, setPose] = useState(false)
   const [ready, setReady] = useState(false)
-  const xRef = useRef(50)
-  const mark = useRef<HTMLDivElement>(null)
   const later = useLater()
 
-  useEffect(() => { say('فقط تو و یه توپ. تماشاچی‌ها رو بیرون کردم 😌 وقتی نشانگر رسید به سبز، بزن.') }, [])
-
   useEffect(() => {
-    if (phase !== 'aim') return
-    let raf = 0
-    const t0 = performance.now()
-    const loop = (t: number) => {
-      const v = 50 + 50 * Math.sin(((t - t0) / 1000) * 2.6)
-      xRef.current = v
-      if (mark.current) mark.current.style.left = `${v}%`
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [phase])
+    say('امشب به‌جای برنابئو: تو، من و فریبرز؛ دروازه‌بانِ عروسکیِ تیم رقیب 🧸 هر جای دروازه رو بزن. سه تا شوت داری.')
+  }, [])
 
-  const shoot = () => {
+  const shoot = (e: RPE<HTMLButtonElement>) => {
     if (phase !== 'aim') return
-    const sx = xRef.current
-    const perfect = Math.abs(sx - 50) < 18
-    setShotX(sx); setPhase('fly'); sfx.shoot()
+    const r = e.currentTarget.getBoundingClientRect()
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
+    const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    const x = GOAL.l + px * GOAL.w
+    const y = GOAL.t + py * GOAL.h
+    const sz = zoneOf(px)
+    const all: Zone[] = ['l', 'c', 'r']
+    // شوتِ آخر همیشه گل است؛ فریبرز آخرش عروسک است!
+    const pool = n === SHOTS - 1 ? all.filter(z => z !== sz) : all
+    const dz = pool[Math.floor(Math.random() * pool.length)]
+    const saved = dz === sz
+    const shot = n
+
+    setTgt({ x, y }); setDive(dz); setPhase('fly'); sfx.shoot()
+    navigator.vibrate?.(20)
+
     later(() => {
-      setPhase('goal')
-      say(perfect
-        ? 'گوووول. تمیز، دقیق، بی‌سروصدا.'
-        : 'کنار تیر بود... VAR میگه: «گل». (داور یه گکوئه، نظری نداریم) 😎')
-    }, 850)
-    later(() => { sfx.clap(); setCheer(true); say('هشتاد هزار صندلی خالی، و یه نفر دست زد 👏 (من بودم)') }, 2400)
-    later(() => setReady(true), 3400)
+      if (saved) {
+        setPhase('save'); sfx.nope(); say(SAVE_LINES[shot] ?? SAVE_LINES[0])
+      } else {
+        setPhase('goal'); sfx.clap(); navigator.vibrate?.([30, 40, 60]); say(GOAL_LINES[shot] ?? GOAL_LINES[0])
+      }
+      setRes(r => [...r, saved ? 's' : 'g'])
+    }, 800)
+
+    later(() => {
+      const goals = res.filter(v => v === 'g').length + (saved ? 0 : 1)
+      if (shot + 1 < SHOTS) {
+        setN(shot + 1); setPhase('aim'); setDive(null)
+        if (shot === 0) say('راستی، یه خبر: کسی که منو فرستاده توی فوتبال‌دستی «دشمنِ» توئه. ولی امشب آتش‌بس اعلام شده 🏳️')
+        if (shot === 1) say('شوت آخر. بلینگهام شوت مهم رو همیشه با اعتماد به نفس می‌زنه 😌')
+      } else {
+        setN(SHOTS); setPhase('end'); setDive(null)
+        say(goals === SHOTS
+          ? 'سه از سه! فریبرز رسماً استعفا داد 🧸'
+          : `نتیجه‌ی میدانی ${fa(goals)} بر ${fa(SHOTS - goals)}. بذار VAR هم نظرش رو بده...`)
+        later(() => {
+          setOverturned(true)
+          if (goals < SHOTS) { sfx.bell(); say('VAR: فریبرز عروسکه و عروسک حق مهار نداره. همه‌ی مهارها لغو شد. ۳ بر ۰ به نفع تو 😎') }
+        }, 2600)
+        later(() => setReady(true), 4600)
+      }
+    }, 2500)
   }
+
+  const goalsNow = res.filter(v => v === 'g').length
+  const shown = overturned ? [SHOTS, 0] : [goalsNow, res.length - goalsNow]
+  const home = phase === 'aim' || phase === 'end'
+
+  const keeperAnim =
+    dive === 'l' ? { x: '-190%', y: '-8%', rotate: -75 } :
+    dive === 'r' ? { x: '190%', y: '-8%', rotate: 75 } :
+    dive === 'c' ? { x: '0%', y: '-70%', rotate: 0, scale: 1.25 } :
+    { x: '0%', y: '0%', rotate: 0, scale: 1 }
+
+  const ballAnim = home
+    ? { left: '50%', top: '80%', scale: 1, rotate: 0 }
+    : phase === 'save'
+      ? { left: `${tgt.x + (tgt.x < 50 ? -9 : 9)}%`, top: `${tgt.y + 26}%`, scale: 0.8, rotate: 540 }
+      : { left: `${tgt.x}%`, top: ['80%', `${(80 + tgt.y) / 2}%`, `${tgt.y}%`], scale: [1, 0.78, 0.55], rotate: [0, 360, 720] }
 
   return (
     <Stage>
-      <Head n={4} title="برنابئوی خالی" sub="فقط تو، یه توپ، و هیچ‌کس" />
+      <Head n={4} title="فریبرز در دروازه" sub={phase === 'end' ? undefined : 'روی دروازه بزن؛ هر جا که دوست داری'} />
+
       <div className="arena">
         <div className="stands" />
-        <i className={`lone ${cheer ? 'cheer' : ''}`} />
+        <i className={`lone ${phase === 'goal' || pose ? 'cheer' : ''}`} />
         <i className="flood l" /><i className="flood r" />
         <i className="beam l" /><i className="beam r" />
         <div className="turf" />
         <div className="box" /><div className="box b2" />
-        <motion.div className="goal" animate={phase === 'goal' ? { scaleY: [1, 1.1, 0.97, 1], scaleX: [1, 1.04, 1] } : {}} transition={{ duration: 0.6 }} />
+
+        <motion.div
+          className="goal"
+          style={{ left: `${GOAL.l}%`, right: 'auto', width: `${GOAL.w}%`, top: `${GOAL.t}%`, height: `${GOAL.h}%` }}
+          animate={phase === 'goal' ? { scaleY: [1, 1.12, 0.97, 1], scaleX: [1, 1.05, 1] } : {}}
+          transition={{ duration: 0.6 }}
+        />
+
+        <motion.div
+          className="keeper"
+          style={{ left: `${GOAL.l + GOAL.w / 2}%`, top: `${GOAL.t + GOAL.h - 15}%`, marginLeft: -20 }}
+          animate={keeperAnim}
+          transition={{ type: 'spring', stiffness: 220, damping: 14, delay: dive ? 0.12 : 0 }}
+        >
+          🧸<Bear size={40} /><small>فریبرز</small>
+        </motion.div>
+
         <i className="spot" />
         <motion.div
           className="ball"
           style={{ x: '-50%', y: '-50%' }}
           initial={{ left: '50%', top: '80%', scale: 1 }}
-          animate={phase === 'aim'
-            ? { left: '50%', top: '80%', scale: 1, rotate: 0 }
-            : { left: `${14 + shotX * 0.72}%`, top: ['80%', '46%', '28%'], scale: [1, 0.78, 0.52], rotate: [0, 360, 720] }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          animate={ballAnim}
+          transition={{ duration: home ? 0.5 : 0.8, ease: 'easeOut' }}
         >⚽</motion.div>
+
+        <button
+          className={`net-target ${phase === 'aim' ? 'live' : ''}`}
+          style={{ left: `${GOAL.l}%`, top: `${GOAL.t}%`, width: `${GOAL.w}%`, height: `${GOAL.h}%` }}
+          onPointerDown={shoot}
+          disabled={phase !== 'aim'}
+          aria-label="شوت"
+        />
       </div>
 
-      {phase !== 'goal' ? (
-        <>
-          <div className="aim"><div className="zone" /><div className="marker" ref={mark} /></div>
-          <button className="btn" disabled={phase !== 'aim'} onClick={shoot}>شووووت! ⚽</button>
-        </>
-      ) : (
-        <>
-          <motion.div className="board" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div><small>فصل جدید</small><span>{fa(CONFIG.age)}</span></div>
-            <b>{fa(1)}</b><b>:</b><b>{fa(0)}</b>
-            <div><small>فصل قبل</small><span>{fa(CONFIG.age - 1)}</span></div>
-          </motion.div>
-          {ready && <NextBtn onClick={next}>بریم سراغ شمع‌ها 🕯️</NextBtn>}
-        </>
+      <div className="shots">
+        {Array.from({ length: SHOTS }).map((_, i) => (
+          <i key={i} className={res[i] ?? ''}>{res[i] === 'g' ? '⚽' : res[i] === 's' ? '🧤' : '·'}</i>
+        ))}
+      </div>
+
+      {phase === 'end' && (
+        <motion.div className="board" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+          <div><small>مهدیس</small><span>🦎</span></div>
+          <b>{fa(shown[0])}</b><b>:</b><b>{fa(shown[1])}</b>
+          <div><small>فریبرز</small><span>🧸</span></div>
+        </motion.div>
       )}
+
+      {pose && <Confetti />}
+      {pose && (
+        <motion.div className="bigpose" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 10 }}>🙌</motion.div>
+      )}
+
+      {ready && !pose && (
+        <button className="btn ghost" onClick={() => {
+          setPose(true); sfx.clap(); navigator.vibrate?.([40, 40, 80])
+          say('دست‌ها باز، سر بالا: این ژستِ جشنِ جود بلینگهامه. از امشب، ژستِ توئه 😎')
+        }}>ژستِ جشنِ بلینگهام 🙌</button>
+      )}
+      {ready && <NextBtn onClick={next}>بریم سراغ شمع‌ها 🕯️</NextBtn>}
     </Stage>
   )
 }
-
 /* =====================================================
    ۵) شمع و آرزو و فانوس
 ===================================================== */

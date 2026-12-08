@@ -3,10 +3,10 @@ import { AnimatePresence } from 'motion/react'
 import { Background, fa, type Mode } from './components'
 import { Dock, SoundButton } from './gecko'
 import { Prologue } from './prologue'
-import { Cake, Finale, Globe, Leaves, Penalty, Stars, type SceneProps } from './scenes'
+import { Cake, Finale, Globe, Leaves, Penalty, Fire, type SceneProps } from './scenes'
 import { audio } from './audio'
 
-const scenes = [Leaves, Globe, Stars, Penalty, Cake, Finale]
+const scenes = [Leaves, Globe, Fire, Penalty, Cake, Finale]
 const battery = [22, 40, 58, 76, 92, 100]
 
 // پرش به صحنه فقط در حالت توسعه کار می‌کند؛ در نسخه‌ی نهایی غیرفعال است

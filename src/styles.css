@@ -165,6 +165,33 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .astro h2{margin:2px 0 4px;font-size:22px;font-weight:900;text-shadow:0 0 18px rgba(247,193,90,.5)}
 .astro p{margin:0;font-size:12px;color:var(--soft);line-height:1.9}
 
+/* ================= ۳ · آتش ================= */
+.camp{position:relative;width:min(100%,340px);height:min(380px,48vh);height:min(380px,48dvh);margin:6px auto 0;border-radius:24px;overflow:hidden;
+border:1px solid rgba(255,255,255,.1);background:radial-gradient(ellipse at 50% 100%,rgba(240,138,60,.25),transparent 60%),linear-gradient(#070a2c,#10165e 70%,#1a2a80)}
+.camp svg{position:absolute;inset:0;width:100%;height:100%}
+.camp-snow{position:absolute;left:-10%;right:-10%;bottom:-20%;height:34%;border-radius:50%;background:linear-gradient(#e9eeff,#b9c5f5)}
+.fsnow{position:absolute;top:-14px;color:#fff;opacity:.75;animation:fsn linear infinite;pointer-events:none}
+@keyframes fsn{to{transform:translateY(440px) translateX(14px)}}
+.fstar{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 5px rgba(247,193,90,.8)}
+.fire-wrap{position:absolute;left:50%;bottom:10%;width:90px;height:90px;margin-left:-45px;z-index:2;cursor:pointer}
+.fire-glow{position:absolute;left:50%;bottom:-20px;width:220px;height:140px;margin-left:-110px;border-radius:50%;pointer-events:none;
+background:radial-gradient(ellipse,rgba(255,150,60,.55),transparent 70%)}
+.fire{position:absolute;inset:0}
+.fl{position:absolute;bottom:8px;left:50%;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;transform-origin:50% 100%;animation:ff .55s ease-in-out infinite alternate}
+.fl.f1{width:46px;height:72px;margin-left:-23px;background:linear-gradient(#ff6a2a,#ffb43c 70%,#ffd98a);box-shadow:0 0 26px 8px rgba(255,140,50,.55)}
+.fl.f2{width:32px;height:54px;margin-left:-16px;background:linear-gradient(#ffb43c,#ffe19a);animation-delay:.15s}
+.fl.f3{width:18px;height:34px;margin-left:-9px;background:#fff6c8;animation-delay:.3s}
+@keyframes ff{from{transform:scaleY(.9) rotate(-3deg)}to{transform:scaleY(1.1) rotate(3deg)}}
+.logs{position:absolute;left:50%;bottom:0;width:70px;height:12px;margin-left:-35px;border-radius:6px;background:#4a2f1a}
+.logs::before{content:'';position:absolute;left:8px;right:8px;top:-7px;height:10px;border-radius:5px;background:#5a3920;transform:rotate(-8deg)}
+.spark{position:absolute;left:50%;bottom:22%;z-index:3;border-radius:50%;background:#ffd98a;box-shadow:0 0 8px 2px rgba(255,170,60,.9);pointer-events:none}
+.leaf-pile{position:absolute;left:8%;bottom:7%;z-index:2;font-size:22px;letter-spacing:-6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.fly-leaf{position:absolute;z-index:3;font-size:22px;margin:-11px 0 0 -11px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fl,.fsnow{animation:none}}
+
+
+
+
 /* ================= ۴ · پنالتی ================= */
 .arena{position:relative;height:min(300px,40vh);height:min(300px,40dvh);border-radius:26px;overflow:hidden;border:1px solid var(--line);margin:8px 0;
   background:linear-gradient(#04061c 0,#0a1042 36%,#0c5b44 36.2%,#0a6a49)}
@@ -195,6 +222,18 @@ h1{font-size:26px;font-weight:900;line-height:1.5;margin:8px 0 2px;text-shadow:0
 .board small{display:block;font-size:10px;color:#8e98cc}
 .board span{font-size:16px;font-weight:700;color:var(--soft)}
 .board b{font-size:32px;color:var(--gold);text-shadow:0 0 14px rgba(247,193,90,.6)}
+.keeper{position:absolute;z-index:3;width:40px;text-align:center;font-size:32px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+.keeper small{display:block;font-size:8px;color:#fff;opacity:.85;margin-top:1px}
+.net-target{position:absolute;z-index:4;padding:0;border:0;background:transparent;border-radius:4px;cursor:crosshair}
+.net-target.live{outline:1.5px dashed rgba(255,255,255,.55);animation:tp 1.4s infinite}
+@keyframes tp{50%{background:rgba(255,255,255,.14)}}
+.shots{display:flex;gap:10px;justify-content:center;margin:10px 0 0}
+.shots i{font-style:normal;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:15px}
+.shots i.g{border-color:#6ee7a0;background:rgba(110,231,160,.25)}
+.shots i.s{border-color:#ff8a8a;background:rgba(255,120,120,.2)}
+.bigpose{font-size:64px;line-height:1;margin-top:8px}
+
+
 
 /* ================= ۵ · کیک ================= */
 .cake3d{position:relative;width:240px;height:230px;margin:36px auto 0;cursor:pointer}
