@@ -1,4 +1,4 @@
-# El Clásico · Birthday Edition — Mahdis
+# El Clásico · Birthday Edition
 
 A responsive, interactive birthday mini-experience built with React, TypeScript, Vite and Motion.
 
