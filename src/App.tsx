@@ -5,6 +5,8 @@ import { Dock, SoundButton } from './gecko'
 import { Prologue } from './prologue'
 import { Cake, Finale, Globe, Leaves, Penalty, Fire, type SceneProps } from './scenes'
 import { audio } from './audio'
+import { CONFIG } from './config'
+
 
 const scenes = [Leaves, Globe, Fire, Penalty, Cake, Finale]
 const battery = [22, 40, 58, 76, 92, 100]
@@ -38,6 +40,25 @@ export default function App() {
 
   return (
     <>
+    <video
+      src={CONFIG.video}
+      preload="auto"
+      muted
+      playsInline
+      aria-hidden="true"
+      tabIndex={-1}
+      style={{
+        position: 'fixed',
+        width: 1,
+        height: 1,
+        opacity: 0,
+        pointerEvents: 'none',
+        left: '-2px',
+        top: '-2px',
+      }}
+    />
+
+
       <Background mode={mode} />
       <div className="app">
         <header className="topbar">
